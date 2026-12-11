@@ -20,6 +20,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Free disk space
+        run: |
+          ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /usr/local/share/boost
+          sudo rm -rf /opt/hostedtoolcache/CodeQL
+
+          sudo rm -rf "$ANDROID_SDK_ROOT/emulator"
+          sudo rm -rf "$ANDROID_SDK_ROOT/system-images"
+          sudo rm -rf "$ANDROID_SDK_ROOT/sources"
+
+          df -h /
+
       - name: Extract Fakkarny project
         run: |
           mkdir -p app
@@ -43,7 +57,7 @@ jobs:
 
       - name: Install dependencies
         working-directory: app
-        run: npm install --legacy-peer-deps
+        run: npm ci
 
       - name: Align Expo packages
         working-directory: app
@@ -66,7 +80,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Fakkarny-AI-Android-APK
+          name: Fakkarny-Android-APK
           path: app/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
