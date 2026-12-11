@@ -37,15 +37,12 @@ jobs:
           mkdir -p app
           unzip -q Fakkarny-AI-correct-icon.zip -d app
           test -f app/package.json
-          test -f app/package-lock.json
           test -f app/app.json
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: app/package-lock.json
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -55,7 +52,7 @@ jobs:
 
       - name: Install dependencies
         working-directory: app
-        run: npm ci
+        run: npm install --legacy-peer-deps
 
       - name: Align Expo packages
         working-directory: app
